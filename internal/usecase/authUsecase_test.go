@@ -31,13 +31,15 @@ func newAuthUC(t *testing.T) (*authUsecase, *authMocks) {
 	return NewAuthUsecase(m.repo, m.tokens, m.refresh, m.hasher), m
 }
 
+const validPassword = "Secret123!"
+
 // ---------- Register ----------
 
 func TestAuthUsecase_Register_Success(t *testing.T) {
 	ctx := context.Background()
 	uc, m := newAuthUC(t)
 
-	m.hasher.EXPECT().HashPassword("pw").Return("hash", nil)
+	m.hasher.EXPECT().HashPassword(validPassword).Return("hash", nil)
 	m.repo.EXPECT().CreateUser(ctx, mock.MatchedBy(func(u *entities.User) bool {
 		return u.Username == "john" && u.Email == "john@example.com" && u.PasswordHash == "hash"
 	})).Return(nil)
@@ -48,7 +50,7 @@ func TestAuthUsecase_Register_Success(t *testing.T) {
 		return rt.TokenPrefix == "refreshX" && rt.TokenHash == "refresh-hash"
 	})).Return(nil)
 
-	profile, access, refresh, err := uc.Register(ctx, "john", "John", "john@example.com", "pw")
+	profile, access, refresh, err := uc.Register(ctx, "john", "John", "john@example.com", validPassword)
 	require.NoError(t, err)
 	assert.Equal(t, "access-tok", access)
 	assert.Equal(t, "refreshXXXXXXXX", refresh)
@@ -59,9 +61,9 @@ func TestAuthUsecase_Register_HashError(t *testing.T) {
 	ctx := context.Background()
 	uc, m := newAuthUC(t)
 
-	m.hasher.EXPECT().HashPassword("pw").Return("", errors.New("hash failed"))
+	m.hasher.EXPECT().HashPassword(validPassword).Return("", errors.New("hash failed"))
 
-	_, _, _, err := uc.Register(ctx, "john", "John", "john@example.com", "pw")
+	_, _, _, err := uc.Register(ctx, "john", "John", "john@example.com", validPassword)
 	assert.Error(t, err)
 }
 
@@ -69,7 +71,7 @@ func TestAuthUsecase_Register_InvalidUsername(t *testing.T) {
 	ctx := context.Background()
 	uc, _ := newAuthUC(t)
 
-	_, _, _, err := uc.Register(ctx, "bad name!", "John", "john@example.com", "pw")
+	_, _, _, err := uc.Register(ctx, "bad name!", "John", "john@example.com", validPassword)
 	assert.ErrorIs(t, err, ErrInvalidData)
 }
 
@@ -77,7 +79,7 @@ func TestAuthUsecase_Register_InvalidEmail(t *testing.T) {
 	ctx := context.Background()
 	uc, _ := newAuthUC(t)
 
-	_, _, _, err := uc.Register(ctx, "john", "John", "not-an-email", "pw")
+	_, _, _, err := uc.Register(ctx, "john", "John", "not-an-email", validPassword)
 	assert.ErrorIs(t, err, ErrInvalidData)
 }
 
@@ -85,7 +87,7 @@ func TestAuthUsecase_Register_InvalidDisplayName(t *testing.T) {
 	ctx := context.Background()
 	uc, _ := newAuthUC(t)
 
-	_, _, _, err := uc.Register(ctx, "john", "", "john@example.com", "pw")
+	_, _, _, err := uc.Register(ctx, "john", "", "john@example.com", validPassword)
 	assert.ErrorIs(t, err, ErrInvalidData)
 }
 
@@ -93,11 +95,18 @@ func TestAuthUsecase_Register_DuplicateEmail(t *testing.T) {
 	ctx := context.Background()
 	uc, m := newAuthUC(t)
 
-	m.hasher.EXPECT().HashPassword("pw").Return("hash", nil)
+	m.hasher.EXPECT().HashPassword(validPassword).Return("hash", nil)
 	m.repo.EXPECT().CreateUser(ctx, mock.Anything).Return(infrastructure.ErrDuplicateEmail)
 
-	_, _, _, err := uc.Register(ctx, "john", "John", "john@example.com", "pw")
+	_, _, _, err := uc.Register(ctx, "john", "John", "john@example.com", validPassword)
 	assert.ErrorIs(t, err, ErrEmailExists)
+}
+
+func TestAuthUsecase_Register_InvalidPassword(t *testing.T) {
+	uc, _ := newAuthUC(t)
+
+	_, _, _, err := uc.Register(context.Background(), "john", "John", "john@example.com", "")
+	assert.ErrorIs(t, err, ErrInvalidData)
 }
 
 // ---------- Login ----------

@@ -68,6 +68,11 @@ func (s *authUsecase) Register(ctx context.Context, username, displayname, email
 		return nil, "", "", wrapInvalidDataError(err)
 	}
 
+	err = validatePassword(password)
+	if err != nil {
+		return nil, "", "", wrapInvalidDataError(err)
+	}
+
 	passwordHash, err := s.passwordHasher.HashPassword(password)
 	if err != nil {
 		return nil, "", "", fmt.Errorf("register: hash password: %w", err)

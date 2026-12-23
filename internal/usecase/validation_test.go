@@ -133,3 +133,33 @@ func TestValidateURL(t *testing.T) {
 		})
 	}
 }
+
+func TestValidatePassword(t *testing.T) {
+	tests := []struct {
+		name     string
+		password string
+		wantErr  bool
+	}{
+		{"valid", "Secret123!", false},
+		{"all specials accepted", "Aa1" + passwordSpecials, false},
+		{"longest allowed", "Aa1!" + strings.Repeat("a", maxPasswordLen-4), false},
+		{"empty", "", true},
+		{"too short", "Aa1!aaa", true},
+		{"over bcrypt limit", "Aa1!" + strings.Repeat("a", maxPasswordLen-3), true},
+		{"no uppercase", "secret123!", true},
+		{"no lowercase", "SECRET123!", true},
+		{"no digit", "SecretPwd!", true},
+		{"no special", "Secret1234", true},
+		{"unsupported character", "Secret 123!", true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validatePassword(tc.password)
+			if tc.wantErr {
+				assert.ErrorIs(t, err, ErrInvalidData)
+			} else {
+				assert.NoError(t, err)
+			}
+		})
+	}
+}

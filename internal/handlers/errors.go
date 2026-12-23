@@ -10,6 +10,7 @@ import (
 var (
 	ErrUnauthorized  = errors.New("user unauthorized")
 	ErrBadReq        = errors.New("bad request")
+	ErrTooManyAttempts = errors.New("too many attempts")
 )
 
 type ErrorResponse struct {
@@ -46,6 +47,8 @@ func resolveErr(err error) (int, string, string) {
 		return fiber.StatusBadRequest, "INVALID_CURSOR", "Invalid pagination cursor"
 	case errors.Is(err, ErrUnauthorized):
 		return fiber.StatusUnauthorized, "UNAUTHORIZED", "Authentication required"
+	case errors.Is(err, ErrTooManyAttempts):
+		return fiber.StatusTooManyRequests, "TOO_MANY_ATTEMPTS", "Too many login attempts, try again later"
 	case errors.Is(err, ErrBadReq):
 		return fiber.StatusBadRequest, "INVALID_PARAMS", "Invalid request parameters"
 	}

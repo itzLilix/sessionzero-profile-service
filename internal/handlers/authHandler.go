@@ -49,7 +49,7 @@ func NewAuthHandler(usecase AuthUsecase, log zerolog.Logger, cfg *config.Config)
 
 func (h *authHandler) RegisterRoutes(router fiber.Router) {
 	auth := router.Group("/auth")
-	auth.Post("/login", h.login)
+	auth.Post("/login", newLoginLimiter(), h.login)
 	auth.Post("/signup", h.signup)
 	auth.Post("/logout", h.logout)
 	auth.Get("/activate/:link", h.activate)
@@ -64,6 +64,7 @@ func (h *authHandler) RegisterRoutes(router fiber.Router) {
 // @success      200      {object}  authResponse
 // @failure      400      {object}  ErrorResponse
 // @failure      401      {object}  ErrorResponse
+// @failure      429      {object}  ErrorResponse
 // @failure      500      {object}  ErrorResponse
 // @router       /v1/auth/login [post]
 func (h *authHandler) login(c fiber.Ctx) error {

@@ -4,6 +4,7 @@ import (
 	"net/mail"
 	"net/url"
 	"regexp"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -13,6 +14,10 @@ const (
 	maxDisplayNameLen = 100
 	maxBioLen         = 500
 	maxURLLen         = 2048
+	minPasswordLen    = 8
+	maxPasswordLen    = 72 // bytes; bcrypt rejects anything longer
+
+	passwordSpecials = `!@#$%.,/\*+-()[]{}`
 )
 
 var usernameRegex = regexp.MustCompile(`^[a-zA-Z0-9_.\-]+$`)
@@ -39,6 +44,32 @@ func validateUsername(username string) error {
 
 func validateDisplayName(displayName string) error {
 	if displayName == "" || utf8.RuneCountInString(displayName) > maxDisplayNameLen {
+		return ErrInvalidData
+	}
+	return nil
+}
+
+// validatePassword mirrors PWD_REGEX in the frontend's formRules.ts.
+func validatePassword(password string) error {
+	if len(password) < minPasswordLen || len(password) > maxPasswordLen {
+		return ErrInvalidData
+	}
+	var lower, upper, digit, special bool
+	for _, r := range password {
+		switch {
+		case r >= 'a' && r <= 'z':
+			lower = true
+		case r >= 'A' && r <= 'Z':
+			upper = true
+		case r >= '0' && r <= '9':
+			digit = true
+		case strings.ContainsRune(passwordSpecials, r):
+			special = true
+		default:
+			return ErrInvalidData
+		}
+	}
+	if !lower || !upper || !digit || !special {
 		return ErrInvalidData
 	}
 	return nil
