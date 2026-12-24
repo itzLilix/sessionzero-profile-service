@@ -49,6 +49,8 @@ func TestValidateUsername(t *testing.T) {
 		{"with space", "user name", true},
 		{"with special chars", "user!", true},
 		{"unicode", "юзер", true},
+		{"reserved", "Me", true},
+		{"starts with reserved", "merlin", false},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -94,6 +96,7 @@ func TestValidateBio(t *testing.T) {
 		{"empty allowed", "", false},
 		{"normal", "Hello world", false},
 		{"at limit", strings.Repeat("a", maxBioLen), false},
+		{"cyrillic at limit", strings.Repeat("я", maxBioLen), false},
 		{"over limit", strings.Repeat("a", maxBioLen+1), true},
 	}
 	for _, tc := range tests {

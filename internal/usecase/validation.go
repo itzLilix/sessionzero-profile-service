@@ -39,6 +39,10 @@ func validateUsername(username string) error {
 	if !usernameRegex.MatchString(username) {
 		return ErrInvalidData
 	}
+	// "me" addresses the current user in /users/me and followedBy=me.
+	if strings.EqualFold(username, "me") {
+		return ErrInvalidData
+	}
 	return nil
 }
 
@@ -93,7 +97,7 @@ func validateURL(inputUrl string) error {
 }
 
 func validateBio(bio string) error {
-	if len(bio) > maxBioLen {
+	if utf8.RuneCountInString(bio) > maxBioLen {
 		return ErrInvalidData
 	}
 	return nil

@@ -43,7 +43,7 @@ func mapRepoErr(op string, err error) error {
 	if errors.Is(err, infrastructure.ErrCannotFollowSelf) {
 		return ErrCannotFollowSelf
 	}
-	if errors.Is(err, infrastructure.ErrNoNewData) {
+	if errors.Is(err, infrastructure.ErrNoNewData) || infrastructure.IsMalformedInput(err) {
 		return ErrInvalidData
 	}
 	if errors.Is(err, cursor.ErrInvalidCursor) {

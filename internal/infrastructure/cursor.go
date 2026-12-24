@@ -11,13 +11,14 @@ import (
 )
 
 type catalogCursor struct {
-	Sort         dtos.UserListSort `json:"s"`
-	SortOrder    dtos.SortOrder    `json:"o"`
-	Rating       *float64          `json:"r,omitempty"`
-	CreatedAt    *time.Time        `json:"c,omitempty"`
-	FollowedAt   *time.Time        `json:"fa,omitempty"`
-	ReviewsCount *int              `json:"rc,omitempty"`
-	ID           string            `json:"id"`
+	Sort           dtos.UserListSort `json:"s"`
+	SortOrder      dtos.SortOrder    `json:"o"`
+	Rating         *float64          `json:"r,omitempty"`
+	CreatedAt      *time.Time        `json:"c,omitempty"`
+	FollowedAt     *time.Time        `json:"fa,omitempty"`
+	ReviewsCount   *int              `json:"rc,omitempty"`
+	SessionsHosted *int              `json:"sh,omitempty"`
+	ID             string            `json:"id"`
 }
 
 func applyCursor(q sq.SelectBuilder, c *catalogCursor, sort dtos.UserListSort, order dtos.SortOrder) (sq.SelectBuilder, error) {
@@ -35,10 +36,10 @@ func applyCursor(q sq.SelectBuilder, c *catalogCursor, sort dtos.UserListSort, o
 
 	switch sort {
 	case dtos.SortRating:
-		if c.Rating == nil {
+		if c.Rating == nil || c.ReviewsCount == nil {
 			return q, cursor.ErrInvalidCursor
 		}
-		return q.Where(fmt.Sprintf("(u.rating, u.id) %s (?, ?)", op), *c.Rating, c.ID), nil
+		return q.Where(fmt.Sprintf("(u.rating, u.reviews_count, u.id) %s (?, ?, ?)", op), *c.Rating, *c.ReviewsCount, c.ID), nil
 	case dtos.SortRecent:
 		if c.CreatedAt == nil {
 			return q, cursor.ErrInvalidCursor
@@ -54,6 +55,11 @@ func applyCursor(q sq.SelectBuilder, c *catalogCursor, sort dtos.UserListSort, o
 			return q, cursor.ErrInvalidCursor
 		}
 		return q.Where(fmt.Sprintf("(u.reviews_count, u.id) %s (?, ?)", op), *c.ReviewsCount, c.ID), nil
+	case dtos.SortSessionsCount:
+		if c.SessionsHosted == nil {
+			return q, cursor.ErrInvalidCursor
+		}
+		return q.Where(fmt.Sprintf("(u.sessions_hosted, u.id) %s (?, ?)", op), *c.SessionsHosted, c.ID), nil
 	default:
 		return q.Where(fmt.Sprintf("u.id %s ?", op), c.ID), nil
 	}
@@ -69,6 +75,8 @@ func buildNextCursor(last UserCardRow, sort dtos.UserListSort, order dtos.SortOr
 	case dtos.SortRating:
 		v := last.Rating
 		c.Rating = &v
+		rc := last.ReviewsCount
+		c.ReviewsCount = &rc
 	case dtos.SortRecent:
 		v := last.CreatedAt
 		c.CreatedAt = &v
@@ -81,6 +89,9 @@ func buildNextCursor(last UserCardRow, sort dtos.UserListSort, order dtos.SortOr
 	case dtos.SortReviewsCount:
 		v := last.ReviewsCount
 		c.ReviewsCount = &v
+	case dtos.SortSessionsCount:
+		v := last.SessionsHosted
+		c.SessionsHosted = &v
 	}
 	return cursor.EncodeCursor(c)
 }
