@@ -55,7 +55,7 @@ func NewCatalogRepository (db *pgxpool.Pool, psql sq.StatementBuilderType) *cata
 }
 
 func (r *catalogRepository) GetUserIDByUsername(ctx context.Context, username string) (string, error) {
-	sql, args, err := r.psql.Select("id").From("users").Where(sq.Eq{"username": username}).ToSql()
+	sql, args, err := r.psql.Select("id").From("users").Where(sq.Expr("lower(username) = lower(?)", username)).ToSql()
 	if err != nil {
 		return "", fmt.Errorf("get user id by username: %w", err)
 	}

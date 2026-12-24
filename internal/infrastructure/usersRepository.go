@@ -36,7 +36,7 @@ func NewUsersRepository(db *pgxpool.Pool, psql sq.StatementBuilderType) *usersRe
 }
 
 func (r *usersRepository) GetUserByUsername(ctx context.Context, username string) (*entities.User, error) {
-	sql, args, err := r.psql.Select(userCols...).From("users").Where(sq.Eq{"username": username}).ToSql()
+	sql, args, err := r.psql.Select(userCols...).From("users").Where(sq.Expr("lower(username) = lower(?)", username)).ToSql()
 	if err != nil {
 		return nil, fmt.Errorf("get user by username: %w", err)
 	}
@@ -68,7 +68,7 @@ func (r *usersRepository) GetUserByID(ctx context.Context, id string) (*entities
 }
 
 func (r *usersRepository) GetUserIDByUsername(ctx context.Context, username string) (string, error) {
-	sql, args, err := r.psql.Select("id").From("users").Where(sq.Eq{"username": username}).ToSql()
+	sql, args, err := r.psql.Select("id").From("users").Where(sq.Expr("lower(username) = lower(?)", username)).ToSql()
 	if err != nil {
 		return "", fmt.Errorf("get user id by username: %w", err)
 	}

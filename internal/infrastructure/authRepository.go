@@ -64,7 +64,7 @@ func (r *authRepository) CreateUser(ctx context.Context, user *entities.User) er
 }
 
 func (r *authRepository) GetUserByEmail(ctx context.Context, email string) (*entities.User, error) {
-	sql, args, err := r.psql.Select(userCols...).From("users").Where(sq.Eq{"email": email}).ToSql()
+	sql, args, err := r.psql.Select(userCols...).From("users").Where(sq.Expr("lower(email) = lower(?)", email)).ToSql()
 	if err != nil {
 		return nil, fmt.Errorf("get user by email: %w", err)
 	}
