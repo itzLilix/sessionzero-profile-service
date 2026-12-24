@@ -6,8 +6,8 @@ import (
 	"time"
 
 	sq "github.com/Masterminds/squirrel"
-	"github.com/itzLilix/questboard-shared/cursor"
-	"github.com/itzLilix/questboard-shared/dtos"
+	"github.com/itzLilix/sessionzero-shared/cursor"
+	"github.com/itzLilix/sessionzero-shared/dtos"
 )
 
 type catalogCursor struct {

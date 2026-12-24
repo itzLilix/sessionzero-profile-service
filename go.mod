@@ -1,10 +1,10 @@
-module github.com/itzLilix/questboard-profile-service
+module github.com/itzLilix/sessionzero-profile-service
 
 go 1.26.1
 
-require github.com/itzLilix/questboard-shared v1.0.0
+require github.com/itzLilix/sessionzero-shared v1.0.0
 
-replace github.com/itzLilix/questboard-shared => ./../questboard-shared
+replace github.com/itzLilix/sessionzero-shared => ./../sessionzero-shared
 
 require (
 	github.com/Masterminds/squirrel v1.5.4

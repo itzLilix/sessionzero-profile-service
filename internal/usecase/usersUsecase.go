@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"mime/multipart"
 
-	"github.com/itzLilix/questboard-profile-service/internal/infrastructure"
-	"github.com/itzLilix/questboard-shared/dtos"
-	"github.com/itzLilix/questboard-shared/images"
+	"github.com/itzLilix/sessionzero-profile-service/internal/infrastructure"
+	"github.com/itzLilix/sessionzero-shared/dtos"
+	"github.com/itzLilix/sessionzero-shared/images"
 )
 
 type usersUsecase struct {

@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/itzLilix/questboard-profile-service/internal/config"
-	"github.com/itzLilix/questboard-profile-service/internal/usecase"
-	"github.com/itzLilix/questboard-shared/dtos"
+	"github.com/itzLilix/sessionzero-profile-service/internal/config"
+	"github.com/itzLilix/sessionzero-profile-service/internal/usecase"
+	"github.com/itzLilix/sessionzero-shared/dtos"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

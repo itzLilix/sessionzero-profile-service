@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/itzLilix/questboard-profile-service/internal/infrastructure"
-	"github.com/itzLilix/questboard-shared/cursor"
+	"github.com/itzLilix/sessionzero-profile-service/internal/infrastructure"
+	"github.com/itzLilix/sessionzero-shared/cursor"
 	"github.com/stretchr/testify/assert"
 )
 

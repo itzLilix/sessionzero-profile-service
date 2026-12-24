@@ -4,8 +4,8 @@ import (
 	"context"
 	"mime/multipart"
 
-	uc "github.com/itzLilix/questboard-profile-service/internal/usecase"
-	"github.com/itzLilix/questboard-shared/dtos"
+	uc "github.com/itzLilix/sessionzero-profile-service/internal/usecase"
+	"github.com/itzLilix/sessionzero-shared/dtos"
 )
 
 type AuthUsecase interface {

@@ -1,7 +1,7 @@
 package infrastructure
 
 import (
-	"github.com/itzLilix/questboard-profile-service/internal/entities"
+	"github.com/itzLilix/sessionzero-profile-service/internal/entities"
 	"github.com/jackc/pgx/v5"
 )
 

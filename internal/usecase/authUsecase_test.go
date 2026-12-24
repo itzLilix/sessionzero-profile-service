@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/itzLilix/questboard-profile-service/internal/entities"
-	"github.com/itzLilix/questboard-profile-service/internal/infrastructure"
-	"github.com/itzLilix/questboard-shared/dtos"
+	"github.com/itzLilix/sessionzero-profile-service/internal/entities"
+	"github.com/itzLilix/sessionzero-profile-service/internal/infrastructure"
+	"github.com/itzLilix/sessionzero-shared/dtos"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"

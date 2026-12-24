@@ -473,7 +473,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_itzLilix_questboard-profile-service_internal_usecase.UpdateProfileInput"
+                            "$ref": "#/definitions/github_com_itzLilix_sessionzero-profile-service_internal_usecase.UpdateProfileInput"
                         }
                     }
                 ],
@@ -1025,7 +1025,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_itzLilix_questboard-profile-service_internal_usecase.UpdateProfileInput": {
+        "github_com_itzLilix_sessionzero-profile-service_internal_usecase.UpdateProfileInput": {
             "type": "object",
             "properties": {
                 "bio": {

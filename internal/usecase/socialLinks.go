@@ -4,7 +4,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/itzLilix/questboard-shared/dtos"
+	"github.com/itzLilix/sessionzero-shared/dtos"
 )
 
 var platformHosts = map[string][]string{

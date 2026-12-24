@@ -4,10 +4,10 @@ import (
 	"strings"
 
 	"github.com/gofiber/fiber/v3"
-	_ "github.com/itzLilix/questboard-profile-service/docs"
-	"github.com/itzLilix/questboard-profile-service/internal/middleware"
-	"github.com/itzLilix/questboard-profile-service/internal/usecase"
-	"github.com/itzLilix/questboard-shared/dtos"
+	_ "github.com/itzLilix/sessionzero-profile-service/docs"
+	"github.com/itzLilix/sessionzero-profile-service/internal/middleware"
+	"github.com/itzLilix/sessionzero-profile-service/internal/usecase"
+	"github.com/itzLilix/sessionzero-shared/dtos"
 	"github.com/rs/zerolog"
 )
 

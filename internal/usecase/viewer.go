@@ -1,6 +1,6 @@
 package usecase
 
-import "github.com/itzLilix/questboard-shared/dtos"
+import "github.com/itzLilix/sessionzero-shared/dtos"
 
 type Viewer struct {
 	UserID string

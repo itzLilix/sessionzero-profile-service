@@ -22,6 +22,6 @@ require-template-schema-exists: true
 template: testify
 template-schema: '{{.Template}}.schema.json'
 packages:
-  github.com/itzLilix/questboard-profile-service/internal/usecase:
+  github.com/itzLilix/sessionzero-profile-service/internal/usecase:
     config:
       all: true

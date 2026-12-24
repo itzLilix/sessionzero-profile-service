@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/itzLilix/questboard-profile-service/internal/infrastructure"
-	"github.com/itzLilix/questboard-shared/cursor"
+	"github.com/itzLilix/sessionzero-profile-service/internal/infrastructure"
+	"github.com/itzLilix/sessionzero-shared/cursor"
 )
 
 var (

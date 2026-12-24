@@ -3,7 +3,7 @@ package entities
 import (
 	"time"
 
-	"github.com/itzLilix/questboard-shared/dtos"
+	"github.com/itzLilix/sessionzero-shared/dtos"
 )
 
 type User struct {

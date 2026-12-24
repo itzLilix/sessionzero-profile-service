@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	"github.com/gofiber/fiber/v3"
-	"github.com/itzLilix/questboard-profile-service/internal/usecase"
+	"github.com/itzLilix/sessionzero-profile-service/internal/usecase"
 )
 
 var (
