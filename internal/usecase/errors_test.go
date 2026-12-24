@@ -6,14 +6,19 @@ import (
 
 	"github.com/itzLilix/sessionzero-profile-service/internal/infrastructure"
 	"github.com/itzLilix/sessionzero-shared/cursor"
+	"github.com/itzLilix/sessionzero-shared/validation"
 	"github.com/stretchr/testify/assert"
 )
 
-func TestWrapInvalidDataError(t *testing.T) {
-	inner := errors.New("bad shape")
-	err := wrapInvalidDataError(inner)
+func TestJoinInvalid(t *testing.T) {
+	assert.NoError(t, joinInvalid(nil, nil))
+
+	err := joinInvalid(invalidField("email", validation.Required), nil, invalidField("password", validation.NoDigit))
 	assert.ErrorIs(t, err, ErrInvalidData)
-	assert.Contains(t, err.Error(), "bad shape")
+	assert.Equal(t, validation.Fields{
+		{Field: "email", Code: validation.Required},
+		{Field: "password", Code: validation.NoDigit},
+	}, validation.From(err))
 }
 
 func TestMapRepoErr(t *testing.T) {

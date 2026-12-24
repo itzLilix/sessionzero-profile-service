@@ -1,10 +1,13 @@
 package usecase
 
 import (
+	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/itzLilix/sessionzero-shared/dtos"
+	"github.com/itzLilix/sessionzero-shared/validation"
 )
 
 var platformHosts = map[string][]string{
@@ -28,10 +31,32 @@ var platformHosts = map[string][]string{
 	"snapchat":      {"snapchat.com"},
 }
 
+// normalizeLinks keeps nil as nil: a request without links leaves them alone,
+// an empty list removes them all.
+func normalizeLinks(links []dtos.Link) ([]dtos.Link, error) {
+	if links == nil {
+		return nil, nil
+	}
+	out := make([]dtos.Link, 0, len(links))
+	var fields validation.Fields
+	for i, link := range links {
+		normalized, err := validateAndNormalize(link)
+		if err != nil {
+			for _, field := range validation.From(err) {
+				field.Field = fmt.Sprintf("links.%d.url", i)
+				fields = append(fields, field)
+			}
+			continue
+		}
+		out = append(out, normalized)
+	}
+	return out, invalid(fields)
+}
+
 func validateAndNormalize(link dtos.Link) (dtos.Link, error) {
 	u, err := url.Parse(link.URL)
 	if err != nil || u.Host == "" {
-		return dtos.Link{}, ErrInvalidData
+		return dtos.Link{}, invalidField("url", validation.InvalidFormat)
 	}
 
 	host := strings.ToLower(u.Host)
@@ -40,20 +65,8 @@ func validateAndNormalize(link dtos.Link) (dtos.Link, error) {
 	host = strings.TrimPrefix(host, "old.")
 	host = strings.TrimPrefix(host, "new.")
 
-	allowedHosts, ok := platformHosts[link.Type]
-	if !ok {
-		return dtos.Link{}, ErrInvalidData
-	}
-
-	valid := false
-	for _, h := range allowedHosts {
-		if host == h {
-			valid = true
-			break
-		}
-	}
-	if !valid {
-		return dtos.Link{}, ErrInvalidData
+	if !slices.Contains(platformHosts[link.Type], host) {
+		return dtos.Link{}, invalidField("url", validation.Unsupported)
 	}
 
 	u.Scheme = "https"

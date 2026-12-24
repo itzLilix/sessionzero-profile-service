@@ -56,24 +56,13 @@ func (s *authUsecase) ValidateToken(ctx context.Context, tokenString string) (*d
 }
 
 func (s *authUsecase) Register(ctx context.Context, username, displayname, email, password string) (*dtos.PrivateProfileData, string, string, error) {
-	err := validateUsername(username)
-	if err != nil {
-		return nil, "", "", wrapInvalidDataError(err)
-	}
-
-	err = validateEmail(email)
-	if err != nil {
-		return nil, "", "", wrapInvalidDataError(err)
-	}
-
-	err = validateDisplayName(displayname)
-	if err != nil {
-		return nil, "", "", wrapInvalidDataError(err)
-	}
-
-	err = validatePassword(password)
-	if err != nil {
-		return nil, "", "", wrapInvalidDataError(err)
+	if err := joinInvalid(
+		validateUsername(username),
+		validateEmail(email),
+		validateDisplayName(displayname),
+		validatePassword(password),
+	); err != nil {
+		return nil, "", "", err
 	}
 
 	passwordHash, err := s.passwordHasher.HashPassword(password)

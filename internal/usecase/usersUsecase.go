@@ -9,6 +9,7 @@ import (
 	"github.com/itzLilix/sessionzero-profile-service/internal/infrastructure"
 	"github.com/itzLilix/sessionzero-shared/dtos"
 	"github.com/itzLilix/sessionzero-shared/images"
+	"github.com/itzLilix/sessionzero-shared/validation"
 )
 
 type usersUsecase struct {
@@ -62,36 +63,25 @@ func (s *usersUsecase) GetPrivateProfile(ctx context.Context, viewer *Viewer) (*
 }
 
 func (s *usersUsecase) UpdateProfile(ctx context.Context, viewer *Viewer, input *UpdateProfileInput) (*dtos.PrivateProfileData, error) {
+	var errs []error
 	if input.Username != nil {
-		if err := validateUsername(*input.Username); err != nil {
-			return nil, wrapInvalidDataError(err)
-		}
+		errs = append(errs, validateUsername(*input.Username))
 	}
 	if input.DisplayName != nil {
-		if err := validateDisplayName(*input.DisplayName); err != nil {
-			return nil, wrapInvalidDataError(err)
-		}
+		errs = append(errs, validateDisplayName(*input.DisplayName))
 	}
 	if input.Bio != nil {
-		if err := validateBio(*input.Bio); err != nil {
-			return nil, wrapInvalidDataError(err)
-		}
+		errs = append(errs, validateBio(*input.Bio))
 	}
-	if len(input.Links) > 0 {
-		links := make([]dtos.Link, 0, len(input.Links))
-		for _, inLink := range input.Links {
-			if link, err := validateAndNormalize(inLink); err != nil {
-				links = nil
-				return nil, wrapInvalidDataError(err)
-			} else {
-				links = append(links, link)
-			}
-		}
-		if len(links) == 0 {
-			return nil, ErrInvalidData
-		}
-		input.Links = links
+	if len(input.Links) > maxLinks {
+		errs = append(errs, invalidField("links", validation.TooMany, validation.Params{"max": maxLinks}))
 	}
+	links, err := normalizeLinks(input.Links)
+	errs = append(errs, err)
+	if err := joinInvalid(errs...); err != nil {
+		return nil, err
+	}
+	input.Links = links
 
 	user, err := s.repo.UpdateUser(ctx, mapUpdateInputToRepoParams(viewer.UserID, input))
 	if err != nil {

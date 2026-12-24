@@ -5,15 +5,18 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
-	"unicode/utf8"
+	
+	"github.com/itzLilix/sessionzero-shared/validation"
 )
 
 const (
+	minUsernameLen    = 2
 	maxUsernameLen    = 32
 	maxEmailLen       = 355
 	maxDisplayNameLen = 100
 	maxBioLen         = 500
 	maxURLLen         = 2048
+	maxLinks          = 10
 	minPasswordLen    = 8
 	maxPasswordLen    = 72 // bytes; bcrypt rejects anything longer
 
@@ -23,42 +26,52 @@ const (
 var usernameRegex = regexp.MustCompile(`^[a-zA-Z0-9_.\-]+$`)
 
 func validateEmail(email string) error {
-	if email == "" || len(email) > maxEmailLen {
-		return ErrInvalidData
+	if email == "" {
+		return invalidField("email", validation.Required)
+	}
+	if len(email) > maxEmailLen {
+		return invalidField("email", validation.TooLong, validation.Params{"max": maxEmailLen})
 	}
 	if _, err := mail.ParseAddress(email); err != nil {
-		return ErrInvalidData
+		return invalidField("email", validation.InvalidFormat)
 	}
 	return nil
 }
 
 func validateUsername(username string) error {
-	if username == "" || len(username) > maxUsernameLen {
-		return ErrInvalidData
-	}
-	if !usernameRegex.MatchString(username) {
-		return ErrInvalidData
-	}
+	var fields validation.Fields
+	switch {
+	case username != "" && !usernameRegex.MatchString(username):
+		fields.Add("username", validation.InvalidChars)
 	// "me" addresses the current user in /users/me and followedBy=me.
-	if strings.EqualFold(username, "me") {
-		return ErrInvalidData
+	case strings.EqualFold(username, "me"):
+		fields.Add("username", validation.Reserved)
+	default:
+		fields.Length("username", username, minUsernameLen, maxUsernameLen)
 	}
-	return nil
+	return invalid(fields)
 }
 
 func validateDisplayName(displayName string) error {
-	if displayName == "" || utf8.RuneCountInString(displayName) > maxDisplayNameLen {
-		return ErrInvalidData
-	}
-	return nil
+	var fields validation.Fields
+	fields.Length("displayName", displayName, 1, maxDisplayNameLen)
+	return invalid(fields)
 }
 
-// validatePassword mirrors PWD_REGEX in the frontend's formRules.ts.
+// validatePassword mirrors PASSWORD_CHECKS in the frontend's formRules.ts and
+// reports every unmet requirement at once.
 func validatePassword(password string) error {
-	if len(password) < minPasswordLen || len(password) > maxPasswordLen {
-		return ErrInvalidData
+	var fields validation.Fields
+	switch {
+	case password == "":
+		return invalidField("password", validation.Required)
+	case len(password) < minPasswordLen:
+		fields.Add("password", validation.TooShort, validation.Params{"min": minPasswordLen})
+	case len(password) > maxPasswordLen:
+		fields.Add("password", validation.TooLong, validation.Params{"max": maxPasswordLen})
 	}
-	var lower, upper, digit, special bool
+
+	var lower, upper, digit, special, other bool
 	for _, r := range password {
 		switch {
 		case r >= 'a' && r <= 'z':
@@ -70,13 +83,24 @@ func validatePassword(password string) error {
 		case strings.ContainsRune(passwordSpecials, r):
 			special = true
 		default:
-			return ErrInvalidData
+			other = true
 		}
 	}
-	if !lower || !upper || !digit || !special {
-		return ErrInvalidData
+	for _, check := range []struct {
+		failed bool
+		code   string
+	}{
+		{other, validation.InvalidChars},
+		{!lower, validation.NoLowercase},
+		{!upper, validation.NoUppercase},
+		{!digit, validation.NoDigit},
+		{!special, validation.NoSpecial},
+	} {
+		if check.failed {
+			fields.Add("password", check.code)
+		}
 	}
-	return nil
+	return invalid(fields)
 }
 
 func validateURL(inputUrl string) error {
@@ -97,8 +121,7 @@ func validateURL(inputUrl string) error {
 }
 
 func validateBio(bio string) error {
-	if utf8.RuneCountInString(bio) > maxBioLen {
-		return ErrInvalidData
-	}
-	return nil
+	var fields validation.Fields
+	fields.Length("bio", bio, 0, maxBioLen)
+	return invalid(fields)
 }

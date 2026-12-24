@@ -5,6 +5,7 @@ import (
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/itzLilix/sessionzero-profile-service/internal/usecase"
+	"github.com/itzLilix/sessionzero-shared/validation"
 )
 
 var (
@@ -13,14 +14,27 @@ var (
 	ErrTooManyAttempts = errors.New("too many attempts")
 )
 
+// ErrorResponse is translated by clients through Code and Fields; Message is an
+// English fallback.
 type ErrorResponse struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code    string            `json:"code"`
+	Message string            `json:"message"`
+	Fields  validation.Fields `json:"fields,omitempty"`
 }
 
 func handleErr(c fiber.Ctx, err error) error {
 	status, code, msg := resolveErr(err)
-	return c.Status(status).JSON(ErrorResponse{Code: code, Message: msg})
+	return c.Status(status).JSON(ErrorResponse{Code: code, Message: msg, Fields: errFields(err)})
+}
+
+func errFields(err error) validation.Fields {
+	switch {
+	case errors.Is(err, usecase.ErrEmailExists):
+		return validation.Fields{{Field: "email", Code: validation.Taken}}
+	case errors.Is(err, usecase.ErrUsernameExists):
+		return validation.Fields{{Field: "username", Code: validation.Taken}}
+	}
+	return validation.From(err)
 }
 
 func resolveErr(err error) (int, string, string) {
