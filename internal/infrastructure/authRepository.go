@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
 	sq "github.com/Masterminds/squirrel"
 	"github.com/itzLilix/questboard-profile-service/internal/entities"
@@ -121,6 +122,36 @@ func (r *authRepository) DeleteRefreshToken(ctx context.Context, prefix string) 
 	}
 	_, err = r.db.Exec(ctx, sql, args...)
 	return err
+}
+
+// RetireRefreshToken shortens a token's life to at most `until`. It never
+// extends it, so replaying a retired token cannot keep it alive.
+func (r *authRepository) RetireRefreshToken(ctx context.Context, prefix string, until time.Time) error {
+	sql, args, err := r.psql.Update("refresh_tokens").
+		Set("expires_at", sq.Expr("LEAST(expires_at, ?)", until.UTC())).
+		Where(sq.Eq{"token_prefix": prefix}).
+		ToSql()
+	if err != nil {
+		return fmt.Errorf("retire refresh token: %w", err)
+	}
+	if _, err := r.db.Exec(ctx, sql, args...); err != nil {
+		return fmt.Errorf("retire refresh token: %w", err)
+	}
+	return nil
+}
+
+// DeleteExpiredRefreshTokens removes the tokens that expired before `now` and
+// returns how many there were.
+func (r *authRepository) DeleteExpiredRefreshTokens(ctx context.Context, now time.Time) (int64, error) {
+	sql, args, err := r.psql.Delete("refresh_tokens").Where(sq.Lt{"expires_at": now.UTC()}).ToSql()
+	if err != nil {
+		return 0, fmt.Errorf("delete expired refresh tokens: %w", err)
+	}
+	tag, err := r.db.Exec(ctx, sql, args...)
+	if err != nil {
+		return 0, fmt.Errorf("delete expired refresh tokens: %w", err)
+	}
+	return tag.RowsAffected(), nil
 }
 
 func (r *authRepository) UpdateLastLogin(ctx context.Context, user *entities.User) error {

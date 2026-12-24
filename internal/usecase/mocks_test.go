@@ -99,6 +99,72 @@ func (_c *MockAuthRepository_CreateUser_Call) RunAndReturn(run func(ctx context.
 	return _c
 }
 
+// DeleteExpiredRefreshTokens provides a mock function for the type MockAuthRepository
+func (_mock *MockAuthRepository) DeleteExpiredRefreshTokens(ctx context.Context, now time.Time) (int64, error) {
+	ret := _mock.Called(ctx, now)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteExpiredRefreshTokens")
+	}
+
+	var r0 int64
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, time.Time) (int64, error)); ok {
+		return returnFunc(ctx, now)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, time.Time) int64); ok {
+		r0 = returnFunc(ctx, now)
+	} else {
+		r0 = ret.Get(0).(int64)
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, time.Time) error); ok {
+		r1 = returnFunc(ctx, now)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockAuthRepository_DeleteExpiredRefreshTokens_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteExpiredRefreshTokens'
+type MockAuthRepository_DeleteExpiredRefreshTokens_Call struct {
+	*mock.Call
+}
+
+// DeleteExpiredRefreshTokens is a helper method to define mock.On call
+//   - ctx context.Context
+//   - now time.Time
+func (_e *MockAuthRepository_Expecter) DeleteExpiredRefreshTokens(ctx interface{}, now interface{}) *MockAuthRepository_DeleteExpiredRefreshTokens_Call {
+	return &MockAuthRepository_DeleteExpiredRefreshTokens_Call{Call: _e.mock.On("DeleteExpiredRefreshTokens", ctx, now)}
+}
+
+func (_c *MockAuthRepository_DeleteExpiredRefreshTokens_Call) Run(run func(ctx context.Context, now time.Time)) *MockAuthRepository_DeleteExpiredRefreshTokens_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 time.Time
+		if args[1] != nil {
+			arg1 = args[1].(time.Time)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAuthRepository_DeleteExpiredRefreshTokens_Call) Return(n int64, err error) *MockAuthRepository_DeleteExpiredRefreshTokens_Call {
+	_c.Call.Return(n, err)
+	return _c
+}
+
+func (_c *MockAuthRepository_DeleteExpiredRefreshTokens_Call) RunAndReturn(run func(ctx context.Context, now time.Time) (int64, error)) *MockAuthRepository_DeleteExpiredRefreshTokens_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // DeleteRefreshToken provides a mock function for the type MockAuthRepository
 func (_mock *MockAuthRepository) DeleteRefreshToken(ctx context.Context, prefix string) error {
 	ret := _mock.Called(ctx, prefix)
@@ -356,6 +422,69 @@ func (_c *MockAuthRepository_GetUserByID_Call) Return(user *entities.User, err e
 }
 
 func (_c *MockAuthRepository_GetUserByID_Call) RunAndReturn(run func(ctx context.Context, id string) (*entities.User, error)) *MockAuthRepository_GetUserByID_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// RetireRefreshToken provides a mock function for the type MockAuthRepository
+func (_mock *MockAuthRepository) RetireRefreshToken(ctx context.Context, prefix string, until time.Time) error {
+	ret := _mock.Called(ctx, prefix, until)
+
+	if len(ret) == 0 {
+		panic("no return value specified for RetireRefreshToken")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, time.Time) error); ok {
+		r0 = returnFunc(ctx, prefix, until)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockAuthRepository_RetireRefreshToken_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'RetireRefreshToken'
+type MockAuthRepository_RetireRefreshToken_Call struct {
+	*mock.Call
+}
+
+// RetireRefreshToken is a helper method to define mock.On call
+//   - ctx context.Context
+//   - prefix string
+//   - until time.Time
+func (_e *MockAuthRepository_Expecter) RetireRefreshToken(ctx interface{}, prefix interface{}, until interface{}) *MockAuthRepository_RetireRefreshToken_Call {
+	return &MockAuthRepository_RetireRefreshToken_Call{Call: _e.mock.On("RetireRefreshToken", ctx, prefix, until)}
+}
+
+func (_c *MockAuthRepository_RetireRefreshToken_Call) Run(run func(ctx context.Context, prefix string, until time.Time)) *MockAuthRepository_RetireRefreshToken_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 time.Time
+		if args[2] != nil {
+			arg2 = args[2].(time.Time)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAuthRepository_RetireRefreshToken_Call) Return(err error) *MockAuthRepository_RetireRefreshToken_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockAuthRepository_RetireRefreshToken_Call) RunAndReturn(run func(ctx context.Context, prefix string, until time.Time) error) *MockAuthRepository_RetireRefreshToken_Call {
 	_c.Call.Return(run)
 	return _c
 }

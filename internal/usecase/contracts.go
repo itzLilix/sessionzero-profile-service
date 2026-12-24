@@ -17,6 +17,8 @@ type AuthRepository interface {
 	SaveRefreshToken(ctx context.Context, token *entities.RefreshToken) error
 	GetRefreshTokenByPrefix(ctx context.Context, prefix string) (*entities.RefreshToken, error)
 	DeleteRefreshToken(ctx context.Context, prefix string) error
+	RetireRefreshToken(ctx context.Context, prefix string, until time.Time) error
+	DeleteExpiredRefreshTokens(ctx context.Context, now time.Time) (int64, error)
 	UpdateLastLogin(ctx context.Context, user *entities.User) error
 }
 

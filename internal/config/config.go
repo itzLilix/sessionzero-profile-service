@@ -7,24 +7,30 @@ import (
 )
 
 type Config struct {
-	ServerPort    string
-	DatabaseURL   string
-	MigrateURL    string
-	MinPoolSize   int64
-	MaxPoolSize   int64
-	JWTSecret     string
-	AccessTTL     time.Duration
-	RefreshTTL    time.Duration
-	UploadDir     string
-	PublicBaseURL string
-	MaxUploadSize int64
-	InternalToken string
-	Env Environment
+	ServerPort  string
+	DatabaseURL string
+	MigrateURL  string
+	MinPoolSize int64
+	MaxPoolSize int64
+	JWTSecret   string
+	AccessTTL   time.Duration
+	RefreshTTL  time.Duration
+	// How long a refresh token still works after it was exchanged. Tabs share the
+	// cookie, so two of them can send the same token at once; without the grace
+	// period the slower one would get a 401 and log the user out everywhere.
+	RefreshTokenGrace    time.Duration
+	TokenCleanupInterval time.Duration
+	UploadDir            string
+	PublicBaseURL        string
+	MaxUploadSize        int64
+	InternalToken        string
+	Env                  Environment
 }
 
 type Environment string
+
 var (
-	DevEnv  Environment = "dev"	
+	DevEnv  Environment = "dev"
 	ProdEnv Environment = "prod"
 )
 
@@ -40,19 +46,21 @@ func Load() *Config {
 	}
 
 	return &Config{
-		ServerPort:    getEnv("SERVER_PORT", "3000"),
-		DatabaseURL:   getEnv("POSTGRES_URL", ""),
-		MigrateURL:    getEnv("MIGRATE_URL", ""),
-		JWTSecret:     JWTSecret,
-		AccessTTL:     time.Minute * 15,
-		RefreshTTL:    time.Hour * 24 * 30,
-		MinPoolSize:   getEnvInt64("MIN_POOL_SIZE", 5),
-		MaxPoolSize:   getEnvInt64("MAX_POOL_SIZE", 25),
-		UploadDir:     getEnv("UPLOAD_DIR", "./uploads"),
-		PublicBaseURL: getEnv("PUBLIC_BASE_URL", "http://localhost:3000"),
-		MaxUploadSize: getEnvInt64("MAX_UPLOAD_SIZE", 5*1024*1024),
-		InternalToken: internalToken,
-		Env: DevEnv,
+		ServerPort:           getEnv("SERVER_PORT", "3000"),
+		DatabaseURL:          getEnv("POSTGRES_URL", ""),
+		MigrateURL:           getEnv("MIGRATE_URL", ""),
+		JWTSecret:            JWTSecret,
+		AccessTTL:            getEnvDuration("ACCESS_TTL", 15*time.Minute),
+		RefreshTTL:           getEnvDuration("REFRESH_TTL", 30*24*time.Hour),
+		RefreshTokenGrace:    getEnvDuration("REFRESH_TOKEN_GRACE", 30*time.Second),
+		TokenCleanupInterval: getEnvDuration("TOKEN_CLEANUP_INTERVAL", time.Hour),
+		MinPoolSize:          getEnvInt64("MIN_POOL_SIZE", 5),
+		MaxPoolSize:          getEnvInt64("MAX_POOL_SIZE", 25),
+		UploadDir:            getEnv("UPLOAD_DIR", "./uploads"),
+		PublicBaseURL:        getEnv("PUBLIC_BASE_URL", "http://localhost:3000"),
+		MaxUploadSize:        getEnvInt64("MAX_UPLOAD_SIZE", 5*1024*1024),
+		InternalToken:        internalToken,
+		Env:                  DevEnv,
 	}
 }
 
@@ -61,6 +69,15 @@ func getEnv(key, defaultValue string) string {
 		return value
 	}
 	return defaultValue
+}
+
+// getEnvDuration reads values like "30s", "15m" or "720h".
+func getEnvDuration(key string, defaultValue time.Duration) time.Duration {
+	parsed, err := time.ParseDuration(os.Getenv(key))
+	if err != nil || parsed <= 0 {
+		return defaultValue
+	}
+	return parsed
 }
 
 func getEnvInt64(key string, defaultValue int64) int64 {

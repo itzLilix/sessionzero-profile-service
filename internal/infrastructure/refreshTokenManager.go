@@ -30,7 +30,8 @@ func (m *refreshTokenManager) Generate() (string, string, time.Time, error) {
 	hash := sha256.Sum256([]byte(tokenString))
 	hashString := hex.EncodeToString(hash[:])
 
-	return tokenString, hashString, time.Now().Add(m.ttl), nil
+	// UTC because expires_at is a TIMESTAMP without time zone and is read back as UTC.
+	return tokenString, hashString, time.Now().UTC().Add(m.ttl), nil
 }
 
 func (m *refreshTokenManager) IsValid(clientToken, storedTokenHash string) bool {

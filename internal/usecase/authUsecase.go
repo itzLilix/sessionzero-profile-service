@@ -18,6 +18,7 @@ type authUsecase struct {
 	tokenProvider  TokenProvider
 	refreshTokens  RefreshTokenManager
 	passwordHasher PasswordHasher
+	refreshGrace   time.Duration
 }
 
 const (
@@ -29,12 +30,14 @@ func NewAuthUsecase(
 	tokenProvider TokenProvider,
 	refreshTokens RefreshTokenManager,
 	passwordHasher PasswordHasher,
+	refreshGrace time.Duration,
 ) *authUsecase {
 	return &authUsecase{
 		repo:           repo,
 		tokenProvider:  tokenProvider,
 		refreshTokens:  refreshTokens,
 		passwordHasher: passwordHasher,
+		refreshGrace:   refreshGrace,
 	}
 }
 
@@ -148,6 +151,11 @@ func (s *authUsecase) Logout(ctx context.Context, refreshToken string) error {
 	return nil
 }
 
+// DeleteExpiredTokens purges refresh tokens nobody can use any more.
+func (s *authUsecase) DeleteExpiredTokens(ctx context.Context) (int64, error) {
+	return s.repo.DeleteExpiredRefreshTokens(ctx, time.Now())
+}
+
 func (s *authUsecase) generateAccessToken(user *entities.User) (string, error) {
 	token, err := s.tokenProvider.GenerateAccessToken(user.ID, user.Role)
 	if err != nil {
@@ -198,8 +206,8 @@ func (s *authUsecase) RefreshTokens(ctx context.Context, clientToken string) (*d
 		return nil, "", "", ErrInvalidToken
 	}
 
-	if err := s.repo.DeleteRefreshToken(ctx, prefix); err != nil {
-		return nil, "", "", fmt.Errorf("refresh tokens: delete refresh token: %w", err)
+	if err := s.repo.RetireRefreshToken(ctx, prefix, time.Now().Add(s.refreshGrace)); err != nil {
+		return nil, "", "", fmt.Errorf("refresh tokens: retire refresh token: %w", err)
 	}
 
 	user, err := s.repo.GetUserByID(ctx, storedToken.UserID)

@@ -82,7 +82,7 @@ func main() {
 	internalOnly := middleware.InternalOnly(cfg.InternalToken)
 
 	authRepo := infrastructure.NewAuthRepository(conn, psql)
-	authService := usecase.NewAuthUsecase(authRepo, tokenProvider, refreshTokens, passwordHasher)
+	authService := usecase.NewAuthUsecase(authRepo, tokenProvider, refreshTokens, passwordHasher, cfg.RefreshTokenGrace)
 	authHandler := handlers.NewAuthHandler(authService, log.Logger, cfg)
 
 	imageUploader := images.NewLocalImageUploader(cfg.UploadDir, cfg.PublicBaseURL, cfg.MaxUploadSize)
@@ -100,14 +100,30 @@ func main() {
 	usersHandler.RegisterInternalRoutes(v1)
 	catalogHandler.RegisterRoutes(v1)
 
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	go func() {
+		for {
+			if n, err := authService.DeleteExpiredTokens(ctx); err != nil {
+				log.Error().Err(err).Msg("deleting expired refresh tokens failed")
+			} else if n > 0 {
+				log.Info().Int64("count", n).Msg("deleted expired refresh tokens")
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(cfg.TokenCleanupInterval):
+			}
+		}
+	}()
+
 	go func() {
 		if err := app.Listen(":" + cfg.ServerPort); err != nil {
 			log.Fatal().Err(err).Msg("server stopped")
 		}
 	}()
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	<-ctx.Done()
 
 	log.Info().Msg("shutdown signal received, draining connections")

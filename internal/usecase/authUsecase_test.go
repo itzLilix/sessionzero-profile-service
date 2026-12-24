@@ -28,10 +28,13 @@ func newAuthUC(t *testing.T) (*authUsecase, *authMocks) {
 		refresh: NewMockRefreshTokenManager(t),
 		hasher:  NewMockPasswordHasher(t),
 	}
-	return NewAuthUsecase(m.repo, m.tokens, m.refresh, m.hasher), m
+	return NewAuthUsecase(m.repo, m.tokens, m.refresh, m.hasher, testRefreshGrace), m
 }
 
-const validPassword = "Secret123!"
+const (
+	validPassword    = "Secret123!"
+	testRefreshGrace = 30 * time.Second
+)
 
 // ---------- Register ----------
 
@@ -283,7 +286,10 @@ func TestAuthUsecase_RefreshTokens_Success(t *testing.T) {
 
 	m.repo.EXPECT().GetRefreshTokenByPrefix(ctx, "prefix12").Return(stored, nil)
 	m.refresh.EXPECT().IsValid("prefix12tail", "stored").Return(true)
-	m.repo.EXPECT().DeleteRefreshToken(ctx, "prefix12").Return(nil)
+	m.repo.EXPECT().RetireRefreshToken(ctx, "prefix12", mock.MatchedBy(func(until time.Time) bool {
+		left := time.Until(until)
+		return left > 0 && left <= testRefreshGrace
+	})).Return(nil)
 	m.repo.EXPECT().GetUserByID(ctx, "u1").Return(user, nil)
 	m.tokens.EXPECT().GenerateAccessToken("u1", dtos.UserRole).Return("new-acc", nil)
 	m.refresh.EXPECT().Generate().Return("newrefrshTTTT", "newhash", time.Now().Add(time.Hour), nil)
@@ -305,7 +311,10 @@ func TestAuthUsecase_RefreshTokens_UserNotFound(t *testing.T) {
 	}
 	m.repo.EXPECT().GetRefreshTokenByPrefix(ctx, "prefix12").Return(stored, nil)
 	m.refresh.EXPECT().IsValid("prefix12tail", "stored").Return(true)
-	m.repo.EXPECT().DeleteRefreshToken(ctx, "prefix12").Return(nil)
+	m.repo.EXPECT().RetireRefreshToken(ctx, "prefix12", mock.MatchedBy(func(until time.Time) bool {
+		left := time.Until(until)
+		return left > 0 && left <= testRefreshGrace
+	})).Return(nil)
 	m.repo.EXPECT().GetUserByID(ctx, "u1").Return(nil, infrastructure.ErrUserNotFound)
 
 	_, _, _, err := uc.RefreshTokens(ctx, "prefix12tail")
