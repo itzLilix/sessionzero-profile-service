@@ -10,19 +10,14 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/limiter"
 )
 
-const (
-	maxFailedLogins   = 10
-	failedLoginWindow = 5 * time.Minute
-)
-
 // newLoginLimiter caps failed logins per client IP and email. The email is part
 // of the key because behind the reverse proxy every client may share one IP, and
 // an IP-only limit would lock everybody out at once. Counters live in memory, so
 // they are per process and reset on restart.
-func newLoginLimiter() fiber.Handler {
+func newLoginLimiter(maxFailed int, window time.Duration) fiber.Handler {
 	return limiter.New(limiter.Config{
-		Max:                    maxFailedLogins,
-		Expiration:             failedLoginWindow,
+		Max:                    maxFailed,
+		Expiration:             window,
 		SkipSuccessfulRequests: true,
 		KeyGenerator: func(c fiber.Ctx) string {
 			var req LoginRequest

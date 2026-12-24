@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/itzLilix/questboard-profile-service/internal/config"
@@ -26,8 +27,12 @@ func (stubAuth) Login(_ context.Context, _, password string) (*dtos.PrivateProfi
 }
 
 func TestLogin_LimitsFailedAttemptsPerEmail(t *testing.T) {
+	const maxFailedLogins = 3
 	app := fiber.New()
-	NewAuthHandler(stubAuth{}, zerolog.Nop(), &config.Config{}).RegisterRoutes(app)
+	NewAuthHandler(stubAuth{}, zerolog.Nop(), &config.Config{
+		MaxFailedLogins:   maxFailedLogins,
+		FailedLoginWindow: time.Minute,
+	}).RegisterRoutes(app)
 
 	login := func(email, password string) int {
 		body := `{"email":"` + email + `","password":"` + password + `"}`

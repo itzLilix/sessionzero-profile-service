@@ -127,7 +127,7 @@ func main() {
 	<-ctx.Done()
 
 	log.Info().Msg("shutdown signal received, draining connections")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), cfg.ShutdownTimeout)
 	defer cancel()
 	if err := app.ShutdownWithContext(shutdownCtx); err != nil {
 		log.Error().Err(err).Msg("graceful shutdown failed")

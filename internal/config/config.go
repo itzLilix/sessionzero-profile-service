@@ -20,11 +20,15 @@ type Config struct {
 	// period the slower one would get a 401 and log the user out everywhere.
 	RefreshTokenGrace    time.Duration
 	TokenCleanupInterval time.Duration
-	UploadDir            string
-	PublicBaseURL        string
-	MaxUploadSize        int64
-	InternalToken        string
-	Env                  Environment
+	// Failed logins allowed per IP and email within FailedLoginWindow.
+	MaxFailedLogins   int64
+	FailedLoginWindow time.Duration
+	ShutdownTimeout   time.Duration
+	UploadDir         string
+	PublicBaseURL     string
+	MaxUploadSize     int64
+	InternalToken     string
+	Env               Environment
 }
 
 type Environment string
@@ -54,6 +58,9 @@ func Load() *Config {
 		RefreshTTL:           getEnvDuration("REFRESH_TTL", 30*24*time.Hour),
 		RefreshTokenGrace:    getEnvDuration("REFRESH_TOKEN_GRACE", 30*time.Second),
 		TokenCleanupInterval: getEnvDuration("TOKEN_CLEANUP_INTERVAL", time.Hour),
+		MaxFailedLogins:      getEnvInt64("MAX_FAILED_LOGINS", 10),
+		FailedLoginWindow:    getEnvDuration("FAILED_LOGIN_WINDOW", 5*time.Minute),
+		ShutdownTimeout:      getEnvDuration("SHUTDOWN_TIMEOUT", 10*time.Second),
 		MinPoolSize:          getEnvInt64("MIN_POOL_SIZE", 5),
 		MaxPoolSize:          getEnvInt64("MAX_POOL_SIZE", 25),
 		UploadDir:            getEnv("UPLOAD_DIR", "./uploads"),
