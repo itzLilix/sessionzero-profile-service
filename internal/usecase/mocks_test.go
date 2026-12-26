@@ -761,6 +761,74 @@ func (_c *MockUsersRepository_GetBriefsByIDs_Call) RunAndReturn(run func(ctx con
 	return _c
 }
 
+// GetBriefsByUsernames provides a mock function for the type MockUsersRepository
+func (_mock *MockUsersRepository) GetBriefsByUsernames(ctx context.Context, usernames []string) ([]dtos.UserBrief, error) {
+	ret := _mock.Called(ctx, usernames)
+
+	if len(ret) == 0 {
+		panic("no return value specified for GetBriefsByUsernames")
+	}
+
+	var r0 []dtos.UserBrief
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) ([]dtos.UserBrief, error)); ok {
+		return returnFunc(ctx, usernames)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, []string) []dtos.UserBrief); ok {
+		r0 = returnFunc(ctx, usernames)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).([]dtos.UserBrief)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, []string) error); ok {
+		r1 = returnFunc(ctx, usernames)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockUsersRepository_GetBriefsByUsernames_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetBriefsByUsernames'
+type MockUsersRepository_GetBriefsByUsernames_Call struct {
+	*mock.Call
+}
+
+// GetBriefsByUsernames is a helper method to define mock.On call
+//   - ctx context.Context
+//   - usernames []string
+func (_e *MockUsersRepository_Expecter) GetBriefsByUsernames(ctx interface{}, usernames interface{}) *MockUsersRepository_GetBriefsByUsernames_Call {
+	return &MockUsersRepository_GetBriefsByUsernames_Call{Call: _e.mock.On("GetBriefsByUsernames", ctx, usernames)}
+}
+
+func (_c *MockUsersRepository_GetBriefsByUsernames_Call) Run(run func(ctx context.Context, usernames []string)) *MockUsersRepository_GetBriefsByUsernames_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 []string
+		if args[1] != nil {
+			arg1 = args[1].([]string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockUsersRepository_GetBriefsByUsernames_Call) Return(userBriefs []dtos.UserBrief, err error) *MockUsersRepository_GetBriefsByUsernames_Call {
+	_c.Call.Return(userBriefs, err)
+	return _c
+}
+
+func (_c *MockUsersRepository_GetBriefsByUsernames_Call) RunAndReturn(run func(ctx context.Context, usernames []string) ([]dtos.UserBrief, error)) *MockUsersRepository_GetBriefsByUsernames_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // GetUserByID provides a mock function for the type MockUsersRepository
 func (_mock *MockUsersRepository) GetUserByID(ctx context.Context, id string) (*entities.User, error) {
 	ret := _mock.Called(ctx, id)

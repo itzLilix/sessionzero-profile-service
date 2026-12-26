@@ -195,12 +195,24 @@ func (r *usersRepository) GetBriefsByIDs(ctx context.Context, ids []string) ([]d
 	if len(ids) == 0 {
 		return nil, nil
 	}
+	return r.getBriefs(ctx, sq.Eq{"id": ids})
+}
+
+func (r *usersRepository) GetBriefsByUsernames(ctx context.Context, usernames []string) ([]dtos.UserBrief, error) {
+	lower := make([]string, len(usernames))
+	for i, username := range usernames {
+		lower[i] = strings.ToLower(username)
+	}
+	return r.getBriefs(ctx, sq.Expr("lower(username) = ANY(?)", lower))
+}
+
+func (r *usersRepository) getBriefs(ctx context.Context, where sq.Sqlizer) ([]dtos.UserBrief, error) {
 	sql, args, err := r.psql.Select("id", "username", "display_name", "profile_picture", "rating", "sessions_played", "sessions_hosted").
 		From("users").
-		Where(sq.Eq{"id": ids}).
+		Where(where).
 		ToSql()
 	if err != nil {
-		return nil, fmt.Errorf("get briefs by ids: %w", err)
+		return nil, fmt.Errorf("get briefs: %w", err)
 	}
 
 	rows, err := r.db.Query(ctx, sql, args...)
@@ -208,7 +220,7 @@ func (r *usersRepository) GetBriefsByIDs(ctx context.Context, ids []string) ([]d
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrUserNotFound
 		}
-		return nil, fmt.Errorf("get briefs by ids: %w", err)
+		return nil, fmt.Errorf("get briefs: %w", err)
 	}
 	defer rows.Close()
 
@@ -216,9 +228,12 @@ func (r *usersRepository) GetBriefsByIDs(ctx context.Context, ids []string) ([]d
 	for rows.Next() {
 		var brief dtos.UserBrief
 		if err := rows.Scan(&brief.ID, &brief.Username, &brief.DisplayName, &brief.AvatarURL, &brief.Rating, &brief.Played, &brief.Hosted); err != nil {
-			return nil, fmt.Errorf("get briefs by ids: %w", err)
+			return nil, fmt.Errorf("get briefs: %w", err)
 		}
 		briefs = append(briefs, brief)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("get briefs: %w", err)
 	}
 	return briefs, nil
 }

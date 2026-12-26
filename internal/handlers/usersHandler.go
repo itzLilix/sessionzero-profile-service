@@ -52,6 +52,7 @@ func (h *usersHandler) RegisterRoutes(router fiber.Router) {
 func (h *usersHandler) RegisterInternalRoutes(router fiber.Router) {
 	internal := router.Group("/internal", h.internalOnly)
 	internal.Get("/briefs", h.getBriefs)
+	internal.Get("/briefs/by-username", h.getBriefsByUsernames)
 	internal.Patch("/stats", h.updateStats)
 }
 
@@ -260,6 +261,25 @@ func (h *usersHandler) getBriefs(c fiber.Ctx) error {
 	briefs, err := h.usecase.GetBriefs(c.Context(), ids)
 	if err != nil {
 		h.log.Error().Err(err).Strs("ids", ids).Msg("get briefs failed")
+		return handleErr(c, err)
+	}
+	return c.Status(fiber.StatusOK).JSON(briefs)
+}
+
+// @summary      Find users by usernames
+// @description  Ignores case. Usernames that don't exist are left out.
+// @tags         internal
+// @produce      json
+// @param        X-Internal-Token  header    string  true  "Internal service token"
+// @param        usernames         query     string  true  "Comma-separated usernames"
+// @success      200  {array}   dtos.UserBrief
+// @failure      401  {object}  ErrorResponse
+// @failure      500  {object}  ErrorResponse
+// @router       /internal/briefs/by-username [get]
+func (h *usersHandler) getBriefsByUsernames(c fiber.Ctx) error {
+	briefs, err := h.usecase.GetBriefsByUsernames(c.Context(), strings.Split(c.Query("usernames"), ","))
+	if err != nil {
+		h.log.Error().Err(err).Msg("get briefs by usernames failed")
 		return handleErr(c, err)
 	}
 	return c.Status(fiber.StatusOK).JSON(briefs)

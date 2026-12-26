@@ -171,30 +171,51 @@ func (s *usersUsecase) Unfollow(ctx context.Context, viewer *Viewer, targetUsern
 	return nil
 }
 
+// maxBriefs is how many users are looked up in one request.
+const maxBriefs = 100
+
 func (s *usersUsecase) GetBriefs(ctx context.Context, ids []string) ([]dtos.UserBrief, error) {
 	if len(ids) == 0 {
 		return []dtos.UserBrief{}, nil
 	}
-	if len(ids) > 100 {
-		ids = ids[:100]
-	}
-	seen := make(map[string]struct{}, len(ids))
-	deduped := make([]string, 0, len(ids))
-	for _, id := range ids {
-		if id == "" {
-			continue
-		}
-		if _, ok := seen[id]; ok {
-			continue
-		}
-		seen[id] = struct{}{}
-		deduped = append(deduped, id)
-	}
-	briefs, err := s.repo.GetBriefsByIDs(ctx, deduped)
+	briefs, err := s.repo.GetBriefsByIDs(ctx, briefKeys(ids))
 	if err != nil {
 		return nil, mapRepoErr("get briefs", err)
 	}
 	return briefs, nil
+}
+
+// GetBriefsByUsernames finds users regardless of the case of the usernames.
+// Those that don't exist are left out.
+func (s *usersUsecase) GetBriefsByUsernames(ctx context.Context, usernames []string) ([]dtos.UserBrief, error) {
+	if len(usernames) == 0 {
+		return []dtos.UserBrief{}, nil
+	}
+	briefs, err := s.repo.GetBriefsByUsernames(ctx, briefKeys(usernames))
+	if err != nil {
+		return nil, mapRepoErr("get briefs by usernames", err)
+	}
+	return briefs, nil
+}
+
+// briefKeys drops empty and repeated keys past the first maxBriefs.
+func briefKeys(keys []string) []string {
+	if len(keys) > maxBriefs {
+		keys = keys[:maxBriefs]
+	}
+	seen := make(map[string]struct{}, len(keys))
+	deduped := make([]string, 0, len(keys))
+	for _, key := range keys {
+		if key == "" {
+			continue
+		}
+		if _, ok := seen[key]; ok {
+			continue
+		}
+		seen[key] = struct{}{}
+		deduped = append(deduped, key)
+	}
+	return deduped
 }
 
 func (s *usersUsecase) UpdateStats(ctx context.Context, statName dtos.UserStatName, stats map[string]int) error {

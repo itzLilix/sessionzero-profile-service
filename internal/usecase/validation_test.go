@@ -50,6 +50,7 @@ func TestValidateUsername(t *testing.T) {
 		{"with special chars", "user!", true},
 		{"unicode", "юзер", true},
 		{"reserved", "Me", true},
+		{"reserved for everyone", "All", true},
 		{"starts with reserved", "merlin", false},
 	}
 	for _, tc := range tests {

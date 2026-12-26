@@ -349,6 +349,25 @@ func TestUsersUsecase_GetBriefs_RepoError(t *testing.T) {
 	assert.ErrorIs(t, err, ErrInternal)
 }
 
+func TestUsersUsecase_GetBriefsByUsernames(t *testing.T) {
+	ctx := context.Background()
+	uc, repo, _ := newUsersUC(t)
+
+	found := []dtos.UserBrief{{ID: "a", Username: "Anna"}}
+	repo.EXPECT().GetBriefsByUsernames(ctx, []string{"anna", "nobody"}).Return(found, nil).Once()
+	briefs, err := uc.GetBriefsByUsernames(ctx, []string{"anna", "", "nobody", "anna"})
+	require.NoError(t, err)
+	assert.Equal(t, found, briefs)
+
+	briefs, err = uc.GetBriefsByUsernames(ctx, nil)
+	require.NoError(t, err)
+	assert.Empty(t, briefs)
+
+	repo.EXPECT().GetBriefsByUsernames(ctx, mock.Anything).Return(nil, errors.New("db"))
+	_, err = uc.GetBriefsByUsernames(ctx, []string{"anna"})
+	assert.ErrorIs(t, err, ErrInternal)
+}
+
 // ---------- UpdateStats ----------
 
 func TestUsersUsecase_UpdateStats_Empty(t *testing.T) {

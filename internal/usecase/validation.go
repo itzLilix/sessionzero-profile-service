@@ -43,8 +43,9 @@ func validateUsername(username string) error {
 	switch {
 	case username != "" && !usernameRegex.MatchString(username):
 		fields.Add("username", validation.InvalidChars)
-	// "me" addresses the current user in /users/me and followedBy=me.
-	case strings.EqualFold(username, "me"):
+	// "me" addresses the current user in /users/me and followedBy=me, and @all
+	// mentions everyone in a chat.
+	case strings.EqualFold(username, "me"), strings.EqualFold(username, "all"):
 		fields.Add("username", validation.Reserved)
 	default:
 		fields.Length("username", username, minUsernameLen, maxUsernameLen)

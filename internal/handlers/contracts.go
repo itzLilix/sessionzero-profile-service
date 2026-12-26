@@ -35,5 +35,6 @@ type UsersUsecase interface {
 	Unfollow(ctx context.Context, viewer *uc.Viewer, targetUsername string) error
 
 	GetBriefs(ctx context.Context, ids []string) ([]dtos.UserBrief, error)
+	GetBriefsByUsernames(ctx context.Context, usernames []string) ([]dtos.UserBrief, error)
 	UpdateStats(ctx context.Context, statName dtos.UserStatName, stats map[string]int) error
 }
